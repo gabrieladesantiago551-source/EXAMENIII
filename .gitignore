@@ -1,0 +1,13 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

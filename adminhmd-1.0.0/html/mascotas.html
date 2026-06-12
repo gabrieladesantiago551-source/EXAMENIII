@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mascotas | JavaScript</title>
+  <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/vendors/bootstrap-icons/bootstrap-icons.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; font-size: 14px; display: flex; min-height: 100vh; background: #fff; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 175px;
+      min-height: 100vh;
+      border-right: 1px solid #ccc;
+      flex-shrink: 0;
+    }
+    .sidebar-title {
+      color: #7B2BE2;
+      font-size: 18px;
+      font-weight: bold;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid #ccc;
+    }
+    .sidebar a {
+      display: block;
+      padding: 9px 16px;
+      color: #333;
+      text-decoration: none;
+      border-bottom: 1px solid #e0e0e0;
+      font-size: 13px;
+    }
+    .sidebar a:hover { background: #f0f0f0; }
+    .sidebar a.active {
+      background: #e8e8e8;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sidebar a.active::after { content: "▶"; font-size: 10px; color: #555; }
+
+    /* ── MAIN ── */
+    .main-content { flex: 1; padding: 24px 30px; }
+    .main-content h1 { font-size: 22px; font-weight: normal; margin-bottom: 18px; }
+
+    /* ── PANEL ── */
+    .panel {
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid #ccc;
+    }
+    .panel-header span { font-size: 13px; color: #444; }
+    .btn-nueva {
+      background: #27ae60;
+      color: #fff;
+      border: none;
+      padding: 7px 18px;
+      border-radius: 4px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-nueva:hover { background: #219a52; }
+
+    .panel-body { padding: 14px; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .btn-tools {
+      background: #5a5a5a;
+      color: #fff;
+      border: none;
+      padding: 7px 16px;
+      border-radius: 4px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 5px 10px;
+      gap: 6px;
+      background: #fff;
+    }
+    .search-box input {
+      border: none;
+      outline: none;
+      font-size: 13px;
+      width: 160px;
+    }
+    .search-box i { color: #888; }
+
+    /* ── TABLA ── */
+    .table-wrapper {
+      border: 2px solid #3a8fd1;
+      border-radius: 2px;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: #fff; }
+    thead th {
+      text-align: center;
+      padding: 9px 12px;
+      font-weight: normal;
+      font-size: 13px;
+      border-bottom: 1px solid #ddd;
+      color: #333;
+    }
+    tbody td {
+      padding: 9px 12px;
+      font-size: 13px;
+      border-bottom: 1px solid #eee;
+      color: #333;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    td.td-nombre { width: 35%; }
+    td.td-edad   { width: 30%; text-align: center; }
+    td.td-acc    { width: 35%; text-align: center; }
+    th.th-acc    { text-align: center; }
+
+    /* Botones acción */
+    .btn-edit, .btn-del {
+      border: none;
+      border-radius: 4px;
+      padding: 6px 12px;
+      cursor: pointer;
+      color: #fff;
+      font-size: 13px;
+      margin: 0 2px;
+    }
+    .btn-edit { background: #2980d9; }
+    .btn-edit:hover { background: #2471c0; }
+    .btn-del  { background: #e74c3c; }
+    .btn-del:hover  { background: #c0392b; }
+
+    /* ── PAGINACIÓN ── */
+    .pagination-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      margin-top: 16px;
+    }
+    .pagination-wrap button {
+      min-width: 32px;
+      height: 32px;
+      border: 1px solid #ccc;
+      background: #fff;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #333;
+      padding: 0 8px;
+    }
+    .pagination-wrap button.active {
+      background: #3a8fd1;
+      color: #fff;
+      border-color: #3a8fd1;
+    }
+    .pagination-wrap button:hover:not(.active) { background: #f0f0f0; }
+
+    .nav-older-newer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+    .btn-nav {
+      border: 1px solid #ccc;
+      background: #fff;
+      border-radius: 20px;
+      padding: 5px 16px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #333;
+    }
+    .btn-nav:hover { background: #f0f0f0; }
+
+    /* ── MODALES ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 4px;
+      width: 540px;
+      max-width: 95vw;
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid #ddd;
+      font-size: 14px;
+      font-weight: bold;
+      color: #333;
+    }
+    .modal-body { padding: 20px 18px; }
+    .modal-body label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 5px;
+      color: #333;
+    }
+    .modal-body input,
+    .modal-body select,
+    .modal-body textarea {
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+    .modal-body input:focus,
+    .modal-body select:focus,
+    .modal-body textarea:focus { border-color: #3a8fd1; }
+    .modal-body textarea { resize: vertical; height: 80px; }
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-top: 1px solid #ddd;
+    }
+    .btn-agregar   { background: #27ae60; color: #fff; border: none; border-radius: 4px; padding: 8px 20px; font-size: 13px; cursor: pointer; }
+    .btn-agregar:hover { background: #219a52; }
+    .btn-actualizar { background: #2980d9; color: #fff; border: none; border-radius: 4px; padding: 8px 20px; font-size: 13px; cursor: pointer; }
+    .btn-actualizar:hover { background: #2471c0; }
+    .btn-eliminar-conf { background: #e74c3c; color: #fff; border: none; border-radius: 4px; padding: 8px 20px; font-size: 13px; cursor: pointer; }
+    .btn-eliminar-conf:hover { background: #c0392b; }
+    .btn-cancelar { background: #f0f0f0; color: #333; border: 1px solid #ccc; border-radius: 4px; padding: 8px 20px; font-size: 13px; cursor: pointer; }
+    .btn-cancelar:hover { background: #e0e0e0; }
+
+    /* Modal actualizar: borde azul */
+    .modal-box.editar { border: 2px solid #2980d9; }
+
+    /* Mensaje eliminar */
+    .msg-eliminar { color: #d4870a; font-size: 13px; padding: 10px 0; }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-title">JavaScript</div>
+    <a href="#">Ejercicio 08</a>
+    <a href="#">Ejercicio 09</a>
+    <a href="#"><strong>Ejercicio 10</strong></a>
+    <a href="#"><strong>Ejercicio 11</strong></a>
+    <a href="mascotas.html" class="active">Ejercicio 12</a>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <h1>Mantenimiento de Mascotas</h1>
+
+    <div class="panel">
+      <!-- Header del panel -->
+      <div class="panel-header">
+        <span>Listado de Mascotas</span>
+        <button class="btn-nueva" onclick="abrirAgregar()">Nueva</button>
+      </div>
+
+      <!-- Cuerpo del panel -->
+      <div class="panel-body">
+
+        <!-- Toolbar: botón tools + buscador -->
+        <div class="toolbar">
+          <button class="btn-tools">Copy &nbsp; CVS &nbsp; Excel</button>
+          <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" id="buscador" placeholder="Search" oninput="filtrar()">
+          </div>
+        </div>
+
+        <!-- Tabla -->
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:center">Nombre</th>
+                <th style="text-align:center">Edad</th>
+                <th class="th-acc">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Paginación numérica -->
+        <div class="pagination-wrap" id="paginacion"></div>
+
+        <!-- Older / Newer -->
+        <div class="nav-older-newer">
+          <button class="btn-nav" onclick="cambiarPagina(-1)">← Older</button>
+          <button class="btn-nav" onclick="cambiarPagina(1)">Newer →</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: AGREGAR ===== -->
+  <div class="modal-overlay" id="modalAgregar">
+    <div class="modal-box">
+      <div class="modal-header">Agregar Mascota</div>
+      <div class="modal-body">
+        <label>Nombre</label>
+        <input type="text" id="addNombre" placeholder="Ingrese el nombre de la mascota">
+        <label>Edad:</label>
+        <input type="number" id="addEdad" placeholder="Ingrese la edad de la mascota" min="0">
+        <label>Raza</label>
+        <select id="addRaza">
+          <option>Gran Perro</option><option>Labrador</option><option>Bulldog</option>
+          <option>Poodle</option><option>Chihuahua</option><option>Gato Persa</option>
+          <option>Gato Siamés</option><option>Conejo</option><option>Hámster</option><option>Otra</option>
+        </select>
+        <label>Observaciones</label>
+        <textarea id="addObs" placeholder="Ingrese las observaciones: cuidados, alimentación, etc"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-agregar" onclick="agregarMascota()">Agregar</button>
+        <button class="btn-cancelar" onclick="cerrar('modalAgregar')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: ACTUALIZAR ===== -->
+  <div class="modal-overlay" id="modalEditar">
+    <div class="modal-box editar">
+      <div class="modal-header">Actualizar Mascota</div>
+      <div class="modal-body">
+        <input type="hidden" id="editIdx">
+        <label>Nombre</label>
+        <input type="text" id="editNombre">
+        <label>Edad:</label>
+        <input type="number" id="editEdad" min="0">
+        <label>Raza</label>
+        <select id="editRaza">
+          <option>Gran Perro</option><option>Labrador</option><option>Bulldog</option>
+          <option>Poodle</option><option>Chihuahua</option><option>Gato Persa</option>
+          <option>Gato Siamés</option><option>Conejo</option><option>Hámster</option><option>Otra</option>
+        </select>
+        <label>Observaciones</label>
+        <textarea id="editObs"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-actualizar" onclick="actualizarMascota()">Actualizar</button>
+        <button class="btn-cancelar" onclick="cerrar('modalEditar')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: ELIMINAR ===== -->
+  <div class="modal-overlay" id="modalEliminar">
+    <div class="modal-box">
+      <div class="modal-header">Eliminar mascota</div>
+      <div class="modal-body">
+        <div style="height: 30px;"></div>
+        <p class="msg-eliminar" id="msgEliminar">¿Esta seguro de eliminar la mascota?</p>
+        <div style="height: 30px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-eliminar-conf" onclick="confirmarEliminar()">Eliminar</button>
+        <button class="btn-cancelar" onclick="cerrar('modalEliminar')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let mascotas = [
+      { nombre:'Pluto', edad:5, raza:'Gran Perro',  obs:'Es un perro muy longevo' },
+      { nombre:'Tobi',  edad:6, raza:'Labrador',    obs:'' },
+      { nombre:'Yaky',  edad:3, raza:'Chihuahua',   obs:'' },
+      { nombre:'Luna',  edad:2, raza:'Poodle',      obs:'' },
+      { nombre:'Botas', edad:3, raza:'Gato Persa',  obs:'' },
+      { nombre:'Rex',   edad:4, raza:'Bulldog',     obs:'' },
+      { nombre:'Kira',  edad:1, raza:'Labrador',    obs:'' },
+      { nombre:'Max',   edad:7, raza:'Gran Perro',  obs:'' },
+      { nombre:'Nala',  edad:2, raza:'Gato Siamés', obs:'' },
+      { nombre:'Rocky', edad:5, raza:'Bulldog',     obs:'' },
+    ];
+
+    let filtradas = [...mascotas];
+    let pagina = 1;
+    const POR_PAG = 5;
+    let idxEliminar = -1;
+
+    function render() {
+      const tbody = document.getElementById('tbody');
+      tbody.innerHTML = '';
+      const inicio = (pagina - 1) * POR_PAG;
+      const slice  = filtradas.slice(inicio, inicio + POR_PAG);
+
+      if (!slice.length) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:16px;color:#888">Sin resultados</td></tr>';
+      } else {
+        slice.forEach(m => {
+          const idx = mascotas.indexOf(m);
+          tbody.innerHTML += `
+            <tr>
+              <td class="td-nombre">${m.nombre}</td>
+              <td class="td-edad">${m.edad}</td>
+              <td class="td-acc">
+                <button class="btn-edit" onclick="abrirEditar(${idx})"><i class="bi bi-pencil-fill"></i></button>
+                <button class="btn-del"  onclick="abrirEliminar(${idx})"><i class="bi bi-trash-fill"></i></button>
+              </td>
+            </tr>`;
+        });
+      }
+      renderPag();
+    }
+
+    function renderPag() {
+      const total = Math.max(1, Math.ceil(filtradas.length / POR_PAG));
+      const div   = document.getElementById('paginacion');
+      div.innerHTML = '';
+
+      const btn = (txt, p, activo) => {
+        const b = document.createElement('button');
+        b.textContent = txt;
+        if (activo) b.classList.add('active');
+        b.onclick = () => { pagina = p; render(); };
+        div.appendChild(b);
+      };
+
+      btn('«', 1, false);
+      for (let p = 1; p <= total; p++) btn(p, p, p === pagina);
+      btn('»', total, false);
+    }
+
+    function cambiarPagina(d) {
+      const total = Math.ceil(filtradas.length / POR_PAG);
+      pagina = Math.min(Math.max(1, pagina + d), total);
+      render();
+    }
+
+    function filtrar() {
+      const q = document.getElementById('buscador').value.toLowerCase();
+      filtradas = mascotas.filter(m => m.nombre.toLowerCase().includes(q) || String(m.edad).includes(q));
+      pagina = 1;
+      render();
+    }
+
+    // Modales
+    function abrir(id) { document.getElementById(id).classList.add('open'); }
+    function cerrar(id) { document.getElementById(id).classList.remove('open'); }
+
+    function abrirAgregar() {
+      document.getElementById('addNombre').value = '';
+      document.getElementById('addEdad').value   = '';
+      document.getElementById('addRaza').value   = 'Gran Perro';
+      document.getElementById('addObs').value    = '';
+      abrir('modalAgregar');
+    }
+
+    function agregarMascota() {
+      const nombre = document.getElementById('addNombre').value.trim();
+      const edad   = parseInt(document.getElementById('addEdad').value);
+      if (!nombre) { alert('El nombre es requerido.'); return; }
+      if (isNaN(edad) || edad < 0) { alert('Ingrese una edad válida.'); return; }
+      mascotas.push({ nombre, edad, raza: document.getElementById('addRaza').value, obs: document.getElementById('addObs').value.trim() });
+      filtradas = [...mascotas];
+      pagina = Math.ceil(mascotas.length / POR_PAG);
+      cerrar('modalAgregar');
+      render();
+    }
+
+    function abrirEditar(idx) {
+      const m = mascotas[idx];
+      document.getElementById('editIdx').value    = idx;
+      document.getElementById('editNombre').value = m.nombre;
+      document.getElementById('editEdad').value   = m.edad;
+      document.getElementById('editRaza').value   = m.raza;
+      document.getElementById('editObs').value    = m.obs;
+      abrir('modalEditar');
+    }
+
+    function actualizarMascota() {
+      const idx    = parseInt(document.getElementById('editIdx').value);
+      const nombre = document.getElementById('editNombre').value.trim();
+      const edad   = parseInt(document.getElementById('editEdad').value);
+      if (!nombre) { alert('El nombre es requerido.'); return; }
+      if (isNaN(edad) || edad < 0) { alert('Ingrese una edad válida.'); return; }
+      mascotas[idx] = { nombre, edad, raza: document.getElementById('editRaza').value, obs: document.getElementById('editObs').value.trim() };
+      filtradas = [...mascotas];
+      cerrar('modalEditar');
+      render();
+    }
+
+    function abrirEliminar(idx) {
+      idxEliminar = idx;
+      document.getElementById('msgEliminar').textContent = `¿Esta seguro de eliminar la mascota ${mascotas[idx].nombre}?`;
+      abrir('modalEliminar');
+    }
+
+    function confirmarEliminar() {
+      if (idxEliminar < 0) return;
+      mascotas.splice(idxEliminar, 1);
+      filtradas = [...mascotas];
+      idxEliminar = -1;
+      const maxPag = Math.max(1, Math.ceil(filtradas.length / POR_PAG));
+      if (pagina > maxPag) pagina = maxPag;
+      cerrar('modalEliminar');
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
